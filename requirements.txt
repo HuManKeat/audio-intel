@@ -1,0 +1,11 @@
+requests
+fastapi
+uvicorn[standard]
+python-multipart
+openai-whisper
+google-genai
+pydantic
+aiofiles
+setuptools-rust
+huggingface-hub
+langdetect

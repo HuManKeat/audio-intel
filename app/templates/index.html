@@ -1,0 +1,1116 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Audio Intelligence</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;0,9..40,600;1,9..40,300&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet"/>
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --ink:#1a1a18;--ink-mid:#3d3d39;--ink-light:#6b6b65;--ink-faint:#9e9e97;
+  --paper:#f7f5f0;--paper-warm:#f0ede5;--rule:#d6d2c8;--rule-light:#e8e4dc;
+  --accent:#c0392b;--positive:#2d7a4f;--neutral:#8a6d20;--negative:#a02020;
+  --font-ui:'DM Sans',system-ui,sans-serif;--font-mono:'DM Mono',monospace;
+  --sp0:#3b3092;--sp1:#1a6b5a;--sp2:#8a4a00;--sp3:#7a1a2e;--sp4:#2a5a8a;--sp5:#5a2a7a;
+  --nav-h:56px;--sidebar-w:172px;--radius:10px;
+}
+html{font-size:16px}
+body{background:var(--paper);color:var(--ink);font-family:var(--font-ui);
+  font-weight:400;min-height:100vh;-webkit-font-smoothing:antialiased}
+
+/* ════ NAV ════ */
+.navbar{
+  position:fixed;top:0;left:0;right:0;z-index:300;height:var(--nav-h);
+  background:rgba(247,245,240,0.92);backdrop-filter:blur(14px);
+  -webkit-backdrop-filter:blur(14px);border-bottom:1px solid var(--rule);
+  display:flex;align-items:center;padding:0 1.5rem;gap:0.75rem;
+}
+.nav-logo{display:flex;align-items:center;gap:0.45rem;font-size:0.9rem;
+  font-weight:600;letter-spacing:-0.02em;color:var(--ink);text-decoration:none}
+.nav-logo-icon{width:26px;height:26px;background:var(--ink);border-radius:6px;
+  display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.nav-logo-icon svg{width:13px;height:13px;color:var(--paper)}
+.nav-logo em{font-style:normal;color:var(--accent)}
+.nav-spacer{flex:1}
+
+
+
+
+/* ════ UPLOAD PAGE ════ */
+#uploadPage{
+  max-width:780px;margin:0 auto;
+  padding:calc(var(--nav-h) + 4.5rem) 2.5rem 6rem;
+  animation:fadeUp 0.45s ease both;
+}
+.hero-eyebrow{font-family:var(--font-mono);font-size:0.68rem;letter-spacing:0.12em;
+  text-transform:uppercase;color:var(--accent);margin-bottom:0.5rem}
+.hero-title{font-size:clamp(2.1rem,5vw,3rem);font-weight:600;
+  letter-spacing:-0.04em;line-height:1.12;color:var(--ink);margin-bottom:0.65rem}
+.hero-title span{color:var(--ink-light);font-weight:300}
+.hero-sub{font-size:0.95rem;color:var(--ink-light);line-height:1.65;
+  max-width:520px;font-weight:300;margin-bottom:2.5rem}
+@keyframes fadeUp{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}
+
+.input-card{background:#fff;border:1px solid var(--rule);border-radius:var(--radius);
+  overflow:hidden;box-shadow:0 2px 14px rgba(0,0,0,0.05);margin-bottom:1rem}
+.mode-tabs{display:flex;border-bottom:1px solid var(--rule);background:var(--paper-warm)}
+.mode-tab{flex:1;padding:0.65rem 1rem;font-size:0.8rem;font-weight:500;text-align:center;
+  cursor:pointer;color:var(--ink-faint);border-right:1px solid var(--rule);
+  transition:background 0.13s,color 0.13s;user-select:none}
+.mode-tab:last-child{border-right:none}
+.mode-tab.active{background:#fff;color:var(--ink)}
+.mode-tab:not(.active):hover{background:var(--rule-light);color:var(--ink-mid)}
+.mode-panel{display:none}.mode-panel.active{display:block}
+
+.drop-area{padding:2.5rem 2rem;text-align:center;cursor:pointer;transition:background 0.14s}
+.drop-area:hover,.drop-area.drag{background:var(--paper-warm)}
+#fileInput{display:none}
+.drop-icon{width:40px;height:40px;background:var(--rule-light);border-radius:9px;
+  display:inline-flex;align-items:center;justify-content:center;margin-bottom:0.8rem;
+  transition:background 0.14s}
+.drop-area:hover .drop-icon,.drop-area.drag .drop-icon{background:var(--rule)}
+.drop-icon svg{width:18px;height:18px;color:var(--ink-mid)}
+.drop-title{font-size:0.9rem;font-weight:500;color:var(--ink);margin-bottom:0.2rem}
+.drop-sub{font-size:0.75rem;color:var(--ink-faint)}
+
+
+
+.samples-area{padding:1rem}
+.sample-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(185px,1fr));gap:0.4rem}
+.sample-item{display:flex;align-items:center;gap:0.55rem;padding:0.55rem 0.65rem;
+  border:1px solid var(--rule-light);border-radius:8px;cursor:pointer;
+  transition:border-color 0.13s,background 0.13s;background:var(--paper-warm)}
+.sample-item:hover{border-color:var(--rule);background:#fff}
+.sample-item.selected{border-color:var(--ink);background:#fff}
+.sample-icon{width:28px;height:28px;background:var(--rule-light);border-radius:5px;
+  display:flex;align-items:center;justify-content:center;flex-shrink:0;transition:background 0.13s}
+.sample-item.selected .sample-icon{background:var(--ink)}
+.sample-icon svg{width:12px;height:12px;color:var(--ink-mid)}
+.sample-item.selected .sample-icon svg{color:var(--paper)}
+.sample-name{font-size:0.76rem;font-weight:500;color:var(--ink);line-height:1.2}
+.sample-desc{font-size:0.68rem;color:var(--ink-faint);margin-top:1px}
+
+.notice-strip{display:none;padding:0.5rem 1.2rem;border-top:1px solid var(--rule-light);
+  background:var(--paper-warm);font-family:var(--font-mono);font-size:0.7rem;
+  color:var(--ink-mid);align-items:center;gap:0.5rem}
+.notice-strip.show{display:flex}
+.notice-dot{width:5px;height:5px;border-radius:50%;background:var(--accent);flex-shrink:0}
+
+/* ── audio player (upload page) ── */
+.audio-player{
+  display:none;align-items:center;gap:0.75rem;
+  padding:0.65rem 1rem;border-top:1px solid var(--rule-light);
+  background:var(--paper-warm);
+}
+.audio-player.show{display:flex}
+.audio-player .sb-play-btn{width:30px;height:30px}
+.audio-player .sb-play-btn svg{width:10px;height:10px}
+
+.action-row{display:flex;align-items:center;gap:0.65rem}
+.btn-analyse{display:inline-flex;align-items:center;gap:0.45rem;
+  padding:0.6rem 1.4rem;background:var(--ink);color:var(--paper);border:none;
+  border-radius:8px;font-family:var(--font-ui);font-size:0.88rem;font-weight:600;
+  letter-spacing:-0.01em;cursor:pointer;transition:background 0.13s,transform 0.1s}
+.btn-analyse:hover:not(:disabled){background:var(--ink-mid)}
+.btn-analyse:active:not(:disabled){transform:scale(0.97)}
+.btn-analyse:disabled{background:var(--rule);color:var(--ink-faint);cursor:not-allowed}
+.btn-analyse svg{width:13px;height:13px}
+.btn-ghost{padding:0.6rem 1rem;background:transparent;color:var(--ink-light);
+  border:1px solid var(--rule);border-radius:8px;font-family:var(--font-ui);
+  font-size:0.85rem;cursor:pointer;transition:border-color 0.13s,color 0.13s}
+.btn-ghost:hover{border-color:var(--ink-light);color:var(--ink)}
+
+.status-bar{display:none;flex-direction:column;gap:0.6rem;margin-top:0.75rem;
+  padding:1rem 1.25rem;background:#fff;border:1px solid var(--rule);border-radius:10px;
+  font-size:0.85rem;color:var(--ink-mid)}
+.status-bar.show{display:flex}
+.status-top{display:flex;align-items:center;gap:0.75rem}
+.spinner{width:15px;height:15px;flex-shrink:0;border:2px solid var(--rule);
+  border-top-color:var(--accent);border-radius:50%;animation:spin 0.7s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+/* stage steps */
+.status-steps{display:flex;align-items:center;gap:0;width:100%}
+.status-step{
+  display:flex;align-items:center;gap:0.4rem;flex:1;
+  font-family:var(--font-mono);font-size:0.62rem;letter-spacing:0.03em;
+  color:var(--ink-faint);transition:color 0.3s;
+}
+.status-step:last-child{flex:none}
+.status-step.done{color:var(--positive)}
+.status-step.active{color:var(--ink)}
+.step-dot{
+  width:8px;height:8px;border-radius:50%;flex-shrink:0;
+  background:var(--rule);transition:background 0.3s;
+}
+.status-step.done  .step-dot{background:var(--positive)}
+.status-step.active .step-dot{background:var(--accent);animation:step-pulse 1s ease-in-out infinite}
+@keyframes step-pulse{0%,100%{opacity:1}50%{opacity:0.4}}
+.step-line{flex:1;height:1px;background:var(--rule);margin:0 0.3rem;transition:background 0.3s}
+.step-line.done{background:var(--positive)}
+.error-box{display:none;margin-top:0.75rem;padding:0.7rem 1rem;border-radius:8px;
+  background:rgba(160,32,32,0.06);border:1px solid rgba(160,32,32,0.2);
+  color:var(--negative);font-size:0.82rem}
+
+/* ════ RESULTS LAYOUT — three-column ════ */
+#resultsPage{display:none;padding-top:var(--nav-h)}
+#resultsPage.show{display:grid;grid-template-columns:var(--sidebar-w) 1fr var(--right-w);min-height:calc(100vh - var(--nav-h))}
+:root{--right-w:280px}
+
+/* ── left sidebar ── */
+.sidebar{
+  grid-column:1;
+  position:sticky;top:var(--nav-h);
+  height:calc(100vh - var(--nav-h));
+  border-right:1px solid var(--rule);
+  padding:1.75rem 0 1.5rem;
+  display:flex;flex-direction:column;gap:0.15rem;
+  background:var(--paper);
+  overflow-y:auto;
+}
+.sb-label{
+  font-family:var(--font-mono);font-size:0.62rem;letter-spacing:0.1em;
+  text-transform:uppercase;color:var(--accent);
+  padding:0 1.25rem;margin-bottom:0.4rem;
+}
+.sb-item{
+  display:flex;align-items:center;gap:0.65rem;
+  padding:0.65rem 1.25rem;
+  font-size:0.88rem;font-weight:500;
+  color:var(--ink-light);cursor:pointer;
+  border-left:3px solid transparent;
+  transition:color 0.13s,border-color 0.13s,background 0.13s;
+  user-select:none;letter-spacing:-0.01em;
+}
+.sb-item:hover{color:var(--ink);background:var(--paper-warm)}
+.sb-item.active{color:var(--ink);border-left-color:var(--accent);background:var(--paper-warm)}
+.sb-item svg{width:15px;height:15px;flex-shrink:0}
+
+/* ── centre content ── */
+.result-content{
+  grid-column:2;
+  padding:2.5rem 3rem 6rem;
+  overflow-y:auto;
+  height:calc(100vh - var(--nav-h));
+  min-width:0;
+}
+
+/* ── right panel ── */
+.right-panel{
+  grid-column:3;
+  position:sticky;top:var(--nav-h);
+  height:calc(100vh - var(--nav-h));
+  border-left:1px solid var(--rule);
+  padding:1.75rem 1.25rem;
+  display:flex;flex-direction:column;gap:1.25rem;
+  background:var(--paper);
+  overflow-y:auto;
+}
+.rp-section-label{
+  font-family:var(--font-mono);font-size:0.65rem;letter-spacing:0.08em;
+  text-transform:uppercase;color:var(--ink-mid);font-weight:500;margin-bottom:0.6rem;
+}
+
+/* player in right panel */
+.rp-player{display:none;flex-direction:column;gap:0.75rem}
+.rp-player.show{display:flex}
+.rp-filename{font-size:0.82rem;font-weight:600;color:var(--ink);
+  word-break:break-all;line-height:1.4;letter-spacing:-0.01em}
+.rp-controls{display:flex;align-items:center;gap:0.75rem}
+.sb-play-btn{
+  width:38px;height:38px;border-radius:50%;flex-shrink:0;
+  background:var(--ink);color:var(--paper);
+  border:none;cursor:pointer;
+  display:flex;align-items:center;justify-content:center;
+  transition:background 0.13s;
+}
+.sb-play-btn:hover{background:var(--ink-mid)}
+.sb-play-btn svg{width:12px;height:12px}
+.rp-progress-wrap{flex:1;display:flex;flex-direction:column;gap:5px;min-width:0}
+.rbb-progress{
+  width:100%;height:3px;border-radius:2px;cursor:pointer;
+  appearance:none;-webkit-appearance:none;accent-color:var(--accent);background:var(--rule);
+}
+.rbb-progress::-webkit-slider-thumb{
+  appearance:none;width:12px;height:12px;border-radius:50%;
+  background:var(--accent);cursor:pointer;margin-top:-4.5px;
+}
+.rbb-progress::-webkit-slider-runnable-track{height:3px;border-radius:2px;background:var(--rule)}
+.rp-times{display:flex;justify-content:space-between;
+  font-family:var(--font-mono);font-size:0.65rem;color:var(--ink-faint)}
+
+/* new analysis button */
+.rp-new-btn{
+  display:flex;align-items:center;justify-content:center;gap:0.5rem;
+  padding:0.7rem 1rem;
+  background:var(--ink);color:var(--paper);
+  border:none;border-radius:8px;
+  font-family:var(--font-ui);font-size:0.85rem;font-weight:600;
+  cursor:pointer;transition:background 0.13s;
+  letter-spacing:-0.01em;width:100%;
+}
+.rp-new-btn:hover{background:var(--ink-mid)}
+.rp-new-btn svg{width:13px;height:13px}
+
+/* right panel divider */
+.rp-divider{height:1px;background:var(--rule-light);margin:0.25rem 0}
+
+/* right panel info widgets */
+.rp-stat{
+  display:flex;flex-direction:column;gap:0.2rem;
+  padding:0.85rem 1rem;
+  background:#fff;border:1px solid var(--rule);border-radius:8px;
+}
+.rp-stat-label{font-family:var(--font-mono);font-size:0.65rem;letter-spacing:0.06em;
+  text-transform:uppercase;color:var(--ink-mid);font-weight:500}
+.rp-stat-value{font-size:1.05rem;font-weight:600;color:var(--ink);letter-spacing:-0.02em}
+.rp-stat-sub{font-size:0.78rem;color:var(--ink-light)}
+.rp-speaker-dots{display:flex;flex-wrap:wrap;gap:0.35rem;margin-top:0.1rem}
+
+/* section panels */
+.r-panel{display:none;animation:fadeUp 0.3s ease both}
+.r-panel.active{display:block}
+
+.panel-title{font-size:1.35rem;font-weight:600;letter-spacing:-0.03em;
+  color:var(--ink);margin-bottom:1.5rem}
+
+/* cards */
+.card{background:#fff;border:1px solid var(--rule);border-radius:var(--radius);
+  padding:1.5rem 1.75rem;margin-bottom:1rem}
+.card-label{font-family:var(--font-mono);font-size:0.68rem;letter-spacing:0.08em;
+  text-transform:uppercase;color:var(--ink-mid);font-weight:500;
+  margin-bottom:0.85rem;padding-bottom:0.5rem;border-bottom:1px solid var(--rule-light)}
+.two-col{display:grid;grid-template-columns:1fr 1fr;gap:1rem;margin-bottom:1rem}
+@media(max-width:700px){.two-col{grid-template-columns:1fr}}
+
+/* speaker chips */
+.speaker-chips{display:flex;flex-wrap:wrap;gap:0.4rem}
+.sp-chip{display:inline-flex;align-items:center;gap:0.35rem;padding:4px 11px 4px 7px;
+  border-radius:5px;font-size:0.78rem;font-weight:500;border:1.5px solid currentColor}
+.sp-dot{width:7px;height:7px;border-radius:50%;background:currentColor}
+
+/* utterances */
+.utterance-list{display:flex;flex-direction:column}
+.utterance{display:grid;grid-template-columns:52px 96px 1fr;gap:0.75rem;
+  padding:0.8rem 0;border-bottom:1px solid var(--rule-light);align-items:start}
+.utterance:last-child{border-bottom:none}
+.utt-time{font-family:var(--font-mono);font-size:0.7rem;color:var(--ink-faint);
+  padding-top:3px;letter-spacing:0.02em}
+.utt-speaker{font-size:0.72rem;font-weight:600;padding:3px 9px;border-radius:5px;
+  border:1.5px solid currentColor;text-align:center;white-space:nowrap;align-self:start}
+.utt-body{font-size:0.93rem;line-height:1.65}
+.utt-text{color:var(--ink)}
+.utt-lang{font-family:var(--font-ui);font-size:0.72rem;color:var(--ink-light);
+  margin-top:3px;font-style:italic}
+.utt-translation{font-size:0.85rem;color:var(--ink-light);font-style:italic;
+  margin-top:5px;padding-left:0.65rem;border-left:2px solid var(--rule);line-height:1.5}
+
+/* intelligence */
+.intel-summary{font-size:0.96rem;line-height:1.8;color:var(--ink-mid);font-weight:300}
+.tag-row{display:flex;flex-wrap:wrap;gap:0.4rem}
+.tag{padding:4px 11px;border-radius:5px;font-size:0.78rem;font-weight:500;
+  background:var(--rule-light);color:var(--ink-mid)}
+.action-list{list-style:none}
+.action-list li{display:flex;gap:0.6rem;align-items:start;padding:0.55rem 0;
+  border-bottom:1px solid var(--rule-light);font-size:0.92rem;color:var(--ink-mid);line-height:1.5}
+.action-list li:last-child{border:none}
+.action-list li::before{content:'→';color:var(--accent);flex-shrink:0;font-size:0.85rem;margin-top:2px}
+.s-pill{display:inline-flex;align-items:center;gap:0.3rem;padding:3px 11px;
+  border-radius:5px;font-size:0.78rem;font-weight:600}
+.s-pill.positive{background:rgba(45,122,79,0.1);color:var(--positive)}
+.s-pill.neutral{background:rgba(138,109,32,0.1);color:var(--neutral)}
+.s-pill.negative{background:rgba(160,32,32,0.1);color:var(--negative)}
+.sbs-row{display:flex;align-items:center;justify-content:space-between;
+  padding:0.4rem 0;font-size:0.88rem;color:var(--ink-mid)}
+.sbs-row+.sbs-row{border-top:1px solid var(--rule-light)}
+.tl-list{display:flex;flex-direction:column;gap:0.6rem}
+.tl-item{display:flex;align-items:start;gap:0.7rem;font-size:0.88rem}
+.tl-dot{width:8px;height:8px;border-radius:50%;flex-shrink:0;margin-top:5px}
+.tl-dot.positive{background:var(--positive)}
+.tl-dot.neutral{background:var(--neutral)}
+.tl-dot.negative{background:var(--negative)}
+.tl-time{font-family:var(--font-mono);font-size:0.68rem;color:var(--ink-faint);
+  white-space:nowrap;padding-top:1px}
+.quote-list{display:flex;flex-direction:column;gap:0}
+.quote-item{
+  display:grid;grid-template-columns:52px 96px 1fr;gap:0.75rem;
+  padding:0.8rem 0;border-bottom:1px solid var(--rule-light);align-items:start;
+}
+.quote-item:last-child{border-bottom:none}
+.quote-speaker{font-size:0.72rem;font-weight:600;padding:3px 9px;border-radius:5px;
+  border:1.5px solid currentColor;text-align:center;white-space:nowrap;align-self:start}
+.quote-body{font-size:0.93rem;line-height:1.65}
+.quote-text{font-style:italic;color:var(--ink);font-weight:400}
+.quote-translation{font-size:0.85rem;color:var(--ink-light);font-style:italic;
+  margin-top:4px;padding-left:0.65rem;border-left:2px solid var(--rule);line-height:1.5}
+.quote-significance{font-size:0.82rem;color:var(--ink-light);margin-top:6px;
+  font-style:normal;font-weight:300;line-height:1.5}
+.quote-time-col{display:flex;flex-direction:column;gap:0}
+.lang-note{font-size:0.93rem;line-height:1.75;color:var(--ink-mid);font-weight:300}
+
+/* speaker profiles — bigger */
+.sp-profile-desc{font-size:0.92rem;line-height:1.7;color:var(--ink-mid);font-weight:300}
+.sp-profile-points li{font-size:0.87rem;color:var(--ink-light)}
+
+/* speaker profiles */
+.sp-profiles{display:flex;flex-direction:column;gap:0.6rem}
+.sp-profile{
+  display:flex;flex-direction:column;gap:0.5rem;
+  padding:1rem 1.2rem;
+  border-radius:8px;
+  border-left:3px solid currentColor;
+  background:#fff;
+}
+.sp-profile-header{display:flex;align-items:center;gap:0.6rem}
+.sp-profile-chip{
+  display:inline-flex;align-items:center;gap:0.3rem;
+  padding:2px 9px 2px 5px;border-radius:5px;
+  font-size:0.72rem;font-weight:600;border:1.5px solid currentColor;
+  flex-shrink:0;
+}
+.sp-profile-chip .sp-dot{width:5px;height:5px;border-radius:50%;background:currentColor}
+.sp-profile-sentiment{margin-left:auto}
+.sp-profile-desc{font-size:0.85rem;line-height:1.65;color:var(--ink-mid);font-weight:300}
+.sp-profile-points{list-style:none;display:flex;flex-direction:column;gap:0.2rem;margin-top:0.1rem}
+.sp-profile-points li{font-size:0.8rem;color:var(--ink-light);display:flex;gap:0.5rem;align-items:start}
+.sp-profile-points li::before{content:'·';color:var(--ink-faint);flex-shrink:0}
+.sp-profile-langs{display:flex;flex-wrap:wrap;gap:0.25rem;margin-top:0.1rem}
+.sp-profile-lang{font-family:var(--font-mono);font-size:0.68rem;color:var(--ink-mid);
+  background:var(--rule);padding:2px 8px;border-radius:3px;font-weight:500}
+.full-text{font-size:0.85rem;line-height:1.85;color:var(--ink-mid);
+  white-space:pre-wrap;font-weight:300}
+
+
+
+
+::-webkit-scrollbar{width:4px}
+::-webkit-scrollbar-track{background:transparent}
+::-webkit-scrollbar-thumb{background:var(--rule);border-radius:4px}
+</style>
+</head>
+<body>
+
+<!-- ════ NAV ════ -->
+<nav class="navbar">
+  <a class="nav-logo" href="#">
+    <div class="nav-logo-icon">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+        <path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/>
+        <path d="M19 10v2a7 7 0 0 1-14 0v-2"/>
+        <line x1="12" y1="19" x2="12" y2="23"/>
+        <line x1="8"  y1="23" x2="16" y2="23"/>
+      </svg>
+    </div>
+    Audio<em>Intel</em>
+  </a>
+  <div class="nav-spacer"></div>
+
+</nav>
+
+<!-- ════ UPLOAD PAGE ════ -->
+<div id="uploadPage">
+  <div class="hero-eyebrow">Audio Intelligence Platform</div>
+  <h1 class="hero-title">Extract the signal<br><span>from the noise.</span></h1>
+  <p class="hero-sub">Upload a recording or pick from our sample library. Get transcription, speaker diarization, and deep analysis — instantly.</p>
+
+  <div class="input-card">
+    <div class="mode-tabs">
+      <div class="mode-tab active" onclick="switchMode('file')">Upload file</div>
+      <div class="mode-tab" onclick="switchMode('sample')">Samples</div>
+    </div>
+
+    <!-- File -->
+    <div class="mode-panel active" id="mode-file">
+      <div class="drop-area" id="dropZone" onclick="document.getElementById('fileInput').click()">
+        <div class="drop-icon">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+            <polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/>
+          </svg>
+        </div>
+        <div class="drop-title">Drop audio here or click to browse</div>
+        <div class="drop-sub">MP3 · WAV · M4A · FLAC · OGG · WEBM</div>
+        <input type="file" id="fileInput" accept=".mp3,.wav,.m4a,.flac,.ogg,.webm"/>
+      </div>
+    </div>
+
+
+    <!-- Samples -->
+    <div class="mode-panel" id="mode-sample">
+      <div class="samples-area">
+        <div class="sample-grid" id="sampleGrid"></div>
+      </div>
+    </div>
+
+    <!-- Notice -->
+    <div class="notice-strip" id="noticeStrip">
+      <span class="notice-dot"></span>
+      <span id="noticeText"></span>
+    </div>
+
+    <!-- Audio replay player -->
+    <div class="audio-player" id="audioPlayer">
+      <button class="sb-play-btn" onclick="toggleSbPlay()" style="flex-shrink:0">
+        <svg id="upPlayIcon" viewBox="0 0 24 24" fill="currentColor"><polygon points="5 3 19 12 5 21 5 3"/></svg>
+      </button>
+      <div style="flex:1;min-width:0;display:flex;flex-direction:column;gap:4px">
+        <div id="upFilename" style="font-size:0.78rem;font-weight:500;color:var(--ink-mid);white-space:nowrap;overflow:hidden;text-overflow:ellipsis"></div>
+        <div style="display:flex;align-items:center;gap:0.5rem">
+          <span id="upCurrent" style="font-family:var(--font-mono);font-size:0.62rem;color:var(--ink-faint);flex-shrink:0">0:00</span>
+          <input id="upProgress" type="range" min="0" max="100" value="0" step="0.1"
+            style="flex:1;height:3px;accent-color:var(--accent);cursor:pointer"
+            oninput="seekSbAudio(this.value)"/>
+          <span id="upDuration" style="font-family:var(--font-mono);font-size:0.62rem;color:var(--ink-faint);flex-shrink:0">0:00</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="action-row">
+    <button class="btn-analyse" id="processBtn" disabled onclick="processFile()">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polygon points="5 3 19 12 5 21 5 3"/></svg>
+      Analyse
+    </button>
+    <button class="btn-ghost" onclick="resetUI()">Clear</button>
+  </div>
+
+  <div class="status-bar" id="statusBar">
+    <div class="status-top">
+      <div class="spinner"></div>
+      <span id="statusText">Processing…</span>
+    </div>
+    <div class="status-steps">
+      <div class="status-step" id="step-upload">
+        <span class="step-dot"></span>Upload
+      </div>
+      <div class="step-line" id="line-1"></div>
+      <div class="status-step" id="step-transcribe">
+        <span class="step-dot"></span>Transcribe
+      </div>
+      <div class="step-line" id="line-2"></div>
+      <div class="status-step" id="step-diarize">
+        <span class="step-dot"></span>Diarise
+      </div>
+      <div class="step-line" id="line-3"></div>
+      <div class="status-step" id="step-analyse">
+        <span class="step-dot"></span>Analyse
+      </div>
+    </div>
+  </div>
+  <div class="error-box" id="errorBox"></div>
+</div>
+
+<!-- ════ RESULTS PAGE ════ -->
+<div id="resultsPage">
+
+  <!-- Sidebar -->
+  <nav class="sidebar">
+    <div class="sb-label">View</div>
+    <div class="sb-item active" onclick="showPanel('intelligence')" id="sb-intelligence">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <circle cx="12" cy="12" r="10"/>
+        <line x1="12" y1="8" x2="12" y2="12"/>
+        <line x1="12" y1="16" x2="12.01" y2="16"/>
+      </svg>
+      Intelligence
+    </div>
+    <div class="sb-item" onclick="showPanel('transcript')" id="sb-transcript">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <line x1="17" y1="10" x2="3" y2="10"/>
+        <line x1="21" y1="6"  x2="3" y2="6"/>
+        <line x1="21" y1="14" x2="3" y2="14"/>
+        <line x1="17" y1="18" x2="3" y2="18"/>
+      </svg>
+      Transcript
+    </div>
+  </nav>
+
+  <!-- Content -->
+  <div class="result-content">
+    <!-- Intelligence panel (active by default) -->
+    <div class="r-panel active" id="panel-intelligence">
+      <div class="panel-title">Intelligence</div>
+      <div class="card" id="speakerProfilesCard">
+        <div class="card-label">Speakers</div>
+        <div class="sp-profiles" id="speakerProfiles"></div>
+      </div>
+      <div class="card">
+        <div class="card-label">Summary</div>
+        <p class="intel-summary" id="summary"></p>
+      </div>
+      <div class="two-col">
+        <div class="card" style="margin-bottom:0">
+          <div class="card-label">Key topics</div>
+          <div class="tag-row" id="topics"></div>
+        </div>
+        <div class="card" style="margin-bottom:0">
+          <div class="card-label">Sentiment</div>
+          <div id="sentimentOverall" style="margin-bottom:0.65rem"></div>
+          <div class="card-label">By speaker</div>
+          <div id="sentimentSpeaker"></div>
+        </div>
+      </div>
+      <div class="card" style="margin-top:0.75rem">
+        <div class="card-label">Action items</div>
+        <ul class="action-list" id="actionItems"></ul>
+      </div>
+      <div class="card">
+        <div class="card-label">Sentiment timeline</div>
+        <div class="tl-list" id="sentimentTimeline"></div>
+      </div>
+      <div class="card">
+        <div class="card-label">Notable quotes</div>
+        <div class="quote-list" id="quotes"></div>
+      </div>
+      <div class="card">
+        <div class="card-label">Language & dialect notes</div>
+        <div class="lang-note" id="langNote"></div>
+      </div>
+    </div>
+
+    <!-- Transcript panel -->
+    <div class="r-panel" id="panel-transcript">
+      <div class="panel-title">Transcript <span id="langInfo" style="font-weight:300;color:var(--ink-light);font-size:0.85rem;margin-left:0.4rem"></span></div>
+      <div class="card">
+        <div class="utterance-list" id="fullTranscript"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── Right panel ── -->
+  <aside class="right-panel">
+
+    <!-- Player -->
+    <div class="rp-player" id="sbPlayer">
+      <div>
+        <div class="rp-section-label">Track analysed</div>
+        <div class="rp-filename" id="sbFilename">—</div>
+      </div>
+      <div class="rp-controls">
+        <button class="sb-play-btn" id="sbPlayBtn" onclick="toggleSbPlay()">
+          <svg id="sbPlayIcon" viewBox="0 0 24 24" fill="currentColor"><polygon points="5 3 19 12 5 21 5 3"/></svg>
+        </button>
+        <div class="rp-progress-wrap">
+          <input class="rbb-progress" id="sbProgress" type="range" min="0" max="100" value="0" step="0.1" oninput="seekSbAudio(this.value)"/>
+          <div class="rp-times"><span id="sbCurrent">0:00</span><span id="sbDuration">0:00</span></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="rp-divider"></div>
+
+    <!-- New analysis -->
+    <button class="rp-new-btn" onclick="newEntry()">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+        <line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/>
+      </svg>
+      New analysis
+    </button>
+
+    <div class="rp-divider"></div>
+
+    <!-- Stats widgets — populated by renderResults -->
+    <div id="rpStats" style="display:flex;flex-direction:column;gap:0.6rem"></div>
+
+  </aside>
+</div>
+
+
+
+<script>
+const SAMPLES = [
+  { file: 'sample-cantonese-67.mp3', name: '67 is a swear word', desc: 'One speaker' },
+  { file: 'sample-sgcn-clb-sam.mp3', name: 'An attempt at mandarin', desc: 'Colloquial mandarin, two speakers' },
+  { file: 'sample-jamus-lim.wav', name: 'Warms the cockles of my heart', desc: 'Two speakers' },
+  { file: 'sample-rafi-polyglot-interrogator.mp3', name: 'Questioned by a polyglot interrogator', desc: 'Code switching, two speakers' },
+  { file: 'sample-gordon-ramsey-uncle-roger.wav', name: 'Gordon Ramsay and Uncle Rogers (~9 min)', desc: 'Mixing Singlish and British accents, two speakers' },
+  { file: 'sample-japanese-ramen.wav', name: 'Serving ramen from scratch (> 10 min)', desc: 'Japanese, one speaker' },
+];
+const SP_COLORS = ['#3b3092','#1a6b5a','#8a4a00','#7a1a2e','#2a5a8a','#5a2a7a'];
+
+let currentJobId = null, currentFile = null, currentSamplePath = null, currentAudioURL = null;
+let pollInterval = null;
+
+// ── Sidebar nav ──
+function showPanel(name) {
+  ['intelligence','transcript'].forEach(n => {
+    document.getElementById(`panel-${n}`).classList.toggle('active', n === name);
+    document.getElementById(`sb-${n}`).classList.toggle('active', n === name);
+  });
+  // Scroll the result content pane back to its top, not the whole page
+  const rc = document.querySelector('.result-content');
+  if (rc) rc.scrollTop = 0;
+}
+
+
+
+// ── Mode switching ──
+function switchMode(mode) {
+  document.querySelectorAll('.mode-tab').forEach((t, i) =>
+    t.classList.toggle('active', ['file','sample'][i] === mode));
+  document.querySelectorAll('.mode-panel').forEach(p =>
+    p.classList.toggle('active', p.id === `mode-${mode}`));
+}
+
+// ── Samples ──
+(function() {
+  const grid = document.getElementById('sampleGrid');
+  SAMPLES.forEach(s => {
+    const el = document.createElement('div');
+    el.className = 'sample-item';
+    el.innerHTML = `
+      <div class="sample-icon">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/>
+        </svg>
+      </div>
+      <div><div class="sample-name">${esc(s.name)}</div><div class="sample-desc">${esc(s.desc)}</div></div>`;
+    el.onclick = () => {
+      document.querySelectorAll('.sample-item').forEach(i => i.classList.remove('selected'));
+      el.classList.add('selected');
+      currentFile = null;
+      currentSamplePath = `/static/${s.file}`;
+      setNotice(s.name);
+      document.getElementById('processBtn').disabled = false;
+      hidePlayer();
+    };
+    grid.appendChild(el);
+  });
+})();
+
+// ── File drop / pick ──
+const dropZone = document.getElementById('dropZone');
+const fileInput = document.getElementById('fileInput');
+dropZone.addEventListener('dragover', e => { e.preventDefault(); dropZone.classList.add('drag'); });
+dropZone.addEventListener('dragleave', () => dropZone.classList.remove('drag'));
+dropZone.addEventListener('drop', e => {
+  e.preventDefault(); dropZone.classList.remove('drag');
+  if (e.dataTransfer.files[0]) setFile(e.dataTransfer.files[0]);
+});
+fileInput.addEventListener('change', () => { if (fileInput.files[0]) setFile(fileInput.files[0]); });
+
+function setFile(f) {
+  currentFile = f; currentSamplePath = null;
+  if (currentAudioURL) { URL.revokeObjectURL(currentAudioURL); currentAudioURL = null; }
+  currentAudioURL = URL.createObjectURL(f);
+  setNotice(`${f.name} · ${(f.size/1024/1024).toFixed(2)} MB`);
+  document.getElementById('processBtn').disabled = false;
+  showPlayer(currentAudioURL);
+}
+
+// ── Audio player ──
+function showPlayer(src) {
+  const audio = document.getElementById('sharedAudio');
+  if (audio.src !== src) {
+    audio.src = src;
+    audio.load();
+  }
+  document.getElementById('audioPlayer').classList.add('show');
+  // Wire upload-page player UI to the shared audio element
+  const fn = (currentFile && currentFile.name) || (currentSamplePath && currentSamplePath.split('/').pop()) || '';
+  const upFilename = document.getElementById('upFilename');
+  if (upFilename) upFilename.textContent = fn;
+  audio.onloadedmetadata = () => {
+    const d = fmtSecs(audio.duration);
+    const el = document.getElementById('upDuration');
+    if (el) el.textContent = d;
+    const pr = document.getElementById('upProgress');
+    if (pr) pr.max = audio.duration;
+    // also update right panel if visible
+    document.getElementById('sbDuration').textContent = d;
+    document.getElementById('sbProgress').max = audio.duration;
+  };
+  audio.ontimeupdate = () => {
+    const t = fmtSecs(audio.currentTime);
+    const elC = document.getElementById('upCurrent');
+    const elP = document.getElementById('upProgress');
+    if (elC) elC.textContent = t;
+    if (elP) elP.value = audio.currentTime;
+    // keep right panel in sync too
+    document.getElementById('sbCurrent').textContent = t;
+    document.getElementById('sbProgress').value = audio.currentTime;
+  };
+  audio.onplay  = () => {
+    const ic = document.getElementById('upPlayIcon');
+    if (ic) ic.outerHTML = '<svg id="upPlayIcon" viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="4" width="4" height="16"/><rect x="14" y="4" width="4" height="16"/></svg>';
+    syncSbUI(audio);
+  };
+  audio.onpause = audio.onended = () => {
+    const ic = document.getElementById('upPlayIcon');
+    if (ic) ic.outerHTML = '<svg id="upPlayIcon" viewBox="0 0 24 24" fill="currentColor"><polygon points="5 3 19 12 5 21 5 3"/></svg>';
+    syncSbUI(audio);
+  };
+}
+function hidePlayer() {
+  document.getElementById('audioPlayer').classList.remove('show');
+}
+
+// ── Process ──
+async function processFile() {
+  document.getElementById('processBtn').disabled = true;
+  document.getElementById('errorBox').style.display = 'none';
+
+  if (currentSamplePath) {
+    showStatus('Fetching sample…');
+    try {
+      const resp = await fetch(currentSamplePath);
+      if (!resp.ok) throw new Error('Could not fetch sample');
+      const blob = await resp.blob();
+      const fname = currentSamplePath.split('/').pop();
+      currentFile = new File([blob], fname, { type: blob.type || 'audio/mpeg' });
+      if (currentAudioURL) { URL.revokeObjectURL(currentAudioURL); }
+      currentAudioURL = URL.createObjectURL(currentFile);
+      showPlayer(currentAudioURL);
+    } catch(e) { showError('Failed to load sample: ' + e.message); return; }
+  }
+
+  showStatus('Uploading…', 'Uploading');
+  const form = new FormData();
+  form.append('file', currentFile);
+  try {
+    const res = await fetch('/upload', { method: 'POST', body: form });
+    if (!res.ok) { showError(await res.text()); return; }
+    currentJobId = (await res.json()).job_id;
+  } catch(e) { showError('Upload failed: ' + e.message); return; }
+
+  showStatus('Processing…', 'Uploading');
+  pollInterval = setInterval(poll, 3000);
+}
+
+async function poll() {
+  try {
+    const data = await (await fetch(`/status/${currentJobId}`)).json();
+    if (data.status === 'done') {
+      clearInterval(pollInterval);
+      const result = await (await fetch(`/result/${currentJobId}`)).json();
+      hideStatus(); renderResults(result);
+    } else if (data.status === 'error') {
+      clearInterval(pollInterval); hideStatus();
+      showError(data.error || 'Unknown error occurred.');
+    } else if (data.stage) {
+      showStatus(data.stage, data.stage);
+    }
+  } catch(e) {}
+}
+
+// ── Render ──
+function renderResults(data, alreadyOnPage) {
+  const merged = data.merged_transcript || [];
+  const speakers = data.speakers || [...new Set(merged.map(s => s.speaker))];
+  const spColor = {};
+  speakers.forEach((sp, i) => { spColor[sp] = SP_COLORS[i % SP_COLORS.length]; });
+
+  // Switch to results layout
+  if (!alreadyOnPage) {
+    document.getElementById('uploadPage').style.display = 'none';
+    document.getElementById('resultsPage').classList.add('show');
+    // Show submitted audio in sidebar custom player
+    initSbPlayer(`/audio/${currentJobId}`, (currentFile && currentFile.name) || 'Recording');
+  }
+
+  // Utterance HTML helper
+  function uttHTML(s) {
+    const c = spColor[s.speaker] || '#555';
+    return `<div class="utterance">
+      <span class="utt-time">${fmt(s.start)}</span>
+      <span class="utt-speaker" style="color:${c}">${esc(s.speaker)}</span>
+      <div class="utt-body">
+        <div class="utt-text">${esc(s.text)}</div>
+        ${s.language ? `<div class="utt-lang">${esc(s.language)}</div>` : ''}
+        ${s.show_translation ? `<div class="utt-translation">${esc(s.text_en)}</div>` : ''}
+      </div>
+    </div>`;
+  }
+
+  document.getElementById('fullTranscript').innerHTML = merged.map(uttHTML).join('');
+
+  // Speaker profiles (from intelligence.speaker_profiles)
+  const intel = data.intelligence || {};
+  const profiles = intel.speaker_profiles || {};
+  const sbs = intel.sentiment_by_speaker || {};
+  document.getElementById('speakerProfiles').innerHTML = speakers.map(sp => {
+    const color = spColor[sp] || '#555';
+    const prof = profiles[sp] || {};
+    const sent = (sbs[sp] || 'neutral').toLowerCase().trim();
+    const points = (prof.key_points || []).filter(Boolean);
+    const langs  = (prof.languages  || []).filter(Boolean);
+    // Skip speakers with no profile content at all
+    if (!prof.description && !points.length && !langs.length) return '';
+    const pointsHtml = points.map(p => `<li>${esc(p)}</li>`).join('');
+    const langsHtml  = langs.map(l => `<span class="sp-profile-lang">${esc(l)}</span>`).join('');
+    return `<div class="sp-profile" style="color:${color};background:color-mix(in srgb,${color} 5%,#fff)">
+      <div class="sp-profile-header">
+        <span class="sp-profile-chip" style="color:${color}"><span class="sp-dot"></span>${esc(sp)}</span>
+        ${langsHtml}
+        <span class="sp-profile-sentiment">${spill(sent, cap(sent))}</span>
+      </div>
+      ${prof.description ? `<div class="sp-profile-desc">${esc(prof.description)}</div>` : ''}
+      ${pointsHtml ? `<ul class="sp-profile-points">${pointsHtml}</ul>` : ''}
+    </div>`;
+  }).filter(Boolean).join('') || '<span style="color:var(--ink-faint);font-size:0.8rem">No profile data.</span>';
+
+  if (intel.error) {
+    document.getElementById('summary').textContent = '⚠ ' + intel.error;
+    ['topics','sentimentSpeaker','actionItems','sentimentTimeline','quotes'].forEach(id =>
+      document.getElementById(id).innerHTML = '<span style="color:var(--ink-faint);font-size:0.8rem">Unavailable</span>');
+    document.getElementById('sentimentOverall').innerHTML = spill('neutral','Unknown');
+    document.getElementById('langNote').textContent = '—';
+  } else {
+    document.getElementById('summary').textContent = intel.summary || '—';
+    document.getElementById('topics').innerHTML =
+      (intel.key_topics||[]).map(t=>`<span class="tag">${esc(t)}</span>`).join('') ||
+      '<span style="color:var(--ink-faint);font-size:0.8rem">None identified.</span>';
+    const so = (intel.sentiment_overall||'neutral').toLowerCase().trim();
+    document.getElementById('sentimentOverall').innerHTML = spill(so, cap(so));
+    document.getElementById('sentimentSpeaker').innerHTML =
+      Object.entries(intel.sentiment_by_speaker||{}).map(([sp,sent]) => {
+        const cl = (sent||'neutral').toLowerCase().trim();
+        return `<div class="sbs-row"><span>${esc(sp)}</span>${spill(cl,cap(cl))}</div>`;
+      }).join('') || '<span style="color:var(--ink-faint);font-size:0.8rem">None.</span>';
+    document.getElementById('actionItems').innerHTML =
+      (intel.action_items||[]).map(a=>`<li>${esc(a)}</li>`).join('') ||
+      '<li style="color:var(--ink-faint)">No action items.</li>';
+    document.getElementById('sentimentTimeline').innerHTML =
+      (intel.sentiment_timeline||[]).map(t => {
+        const cl = (t.sentiment||'neutral').toLowerCase().trim();
+        return `<div class="tl-item">
+          <div class="tl-dot ${cl}"></div>
+          <span class="tl-time">${esc(String(t.time||''))}</span>
+          ${spill(cl,cap(cl))}
+          <span style="color:var(--ink-mid);margin-left:0.3rem">${esc(t.note||'')}</span>
+        </div>`;
+      }).join('') || '<span style="color:var(--ink-faint);font-size:0.8rem">No timeline data.</span>';
+    document.getElementById('quotes').innerHTML =
+      (intel.notable_quotes||[]).map(q => {
+        // Normalise: accept both string and object from Gemini
+        const obj = (typeof q === 'object' && q !== null) ? q : { text: String(q), text_en: String(q) };
+        const speaker = obj.speaker || '';
+        const text    = obj.text || String(q);
+        const text_en = obj.text_en || '';
+        const significance = obj.significance || '';
+        const color = (speaker && spColor[speaker]) || '#888';
+        // Detect language tag from merged transcript for this speaker
+        const speakerSegs = merged.filter(s => s.speaker === speaker);
+        const lang = speakerSegs.length ? (speakerSegs[0].language || '') : '';
+        const isEnglish = !text_en || text_en === text ||
+          !lang || lang.toLowerCase().includes('english') || lang.toLowerCase().startsWith('en');
+        const langHtml = lang
+          ? `<div class="utt-lang">${esc(lang)}</div>` : '';
+        const translationHtml = !isEnglish
+          ? `<div class="utt-translation">${esc(text_en)}</div>` : '';
+        const sigHtml = significance
+          ? `<div class="quote-significance">↳ ${esc(significance)}</div>` : '';
+        const speakerHtml = speaker
+          ? `<span class="quote-speaker utt-speaker" style="color:${color}">${esc(speaker)}</span>` : '<span></span>';
+        return `<div class="quote-item">
+          <span></span>
+          ${speakerHtml}
+          <div class="utt-body">
+            <div class="utt-text" style="font-style:italic">"${esc(text)}"</div>
+            ${langHtml}
+            ${translationHtml}
+            ${sigHtml}
+          </div>
+        </div>`;
+      }).join('') ||
+      '<span style="color:var(--ink-faint);font-size:0.8rem">None.</span>';
+    document.getElementById('langNote').textContent = intel.language_notes || '—';
+  }
+
+  document.getElementById('langInfo').textContent = data.transcription.language.toUpperCase();
+
+  // ── Right panel stats ──
+  const rpStats = document.getElementById('rpStats');
+  if (rpStats) {
+    const dur = document.getElementById('sharedAudio');
+    const rawLangSummary = data.transcription.languages_summary || data.transcription.language;
+    // Strip "(N)" counts — just show language names
+    const langSummary = rawLangSummary.replace(/\s*\(\d+\)/g, '');
+    const spDots = speakers.map(sp =>
+      `<span style="display:inline-block;width:9px;height:9px;border-radius:50%;background:${spColor[sp]};flex-shrink:0"></span>`
+    ).join('');
+    rpStats.innerHTML = `
+      <div class="rp-stat">
+        <div class="rp-stat-label">Speakers</div>
+        <div class="rp-stat-value">${speakers.length}</div>
+        <div class="rp-speaker-dots">${spDots}</div>
+      </div>
+      <div class="rp-stat">
+        <div class="rp-stat-label">Language(s)</div>
+        <div class="rp-stat-value" style="font-size:0.88rem;line-height:1.4">${esc(langSummary)}</div>
+      </div>
+      <div class="rp-stat">
+        <div class="rp-stat-label">Segments</div>
+        <div class="rp-stat-value">${merged.length}</div>
+        <div class="rp-stat-sub">utterances detected</div>
+      </div>
+      <div class="rp-stat">
+        <div class="rp-stat-label">Sentiment</div>
+        <div class="rp-stat-value" style="font-size:0.95rem">${spill((data.intelligence.sentiment_overall||'neutral').toLowerCase().trim(), cap(data.intelligence.sentiment_overall||'neutral'))}</div>
+      </div>`;
+  }
+  showPanel('intelligence');
+}
+
+// ── New entry ──
+function newEntry() {
+  document.getElementById('uploadPage').style.display = '';
+  document.getElementById('resultsPage').classList.remove('show');
+  resetSbPlayer();
+  resetUI();
+  window.scrollTo({top: 0, behavior: 'smooth'});
+}
+
+// ── Sidebar custom audio player ──
+function initSbPlayer(src, filename) {
+  const audio = document.getElementById('sharedAudio');
+  document.getElementById('sbFilename').textContent = filename;
+  document.getElementById('sbPlayer').classList.add('show');
+
+  // Only change src (and reload) if it's a different file
+  const resolvedSrc = new URL(src, location.href).href;
+  const currentSrc  = audio.src ? new URL(audio.src, location.href).href : '';
+  if (currentSrc !== resolvedSrc) {
+    audio.src = src;
+    audio.load();
+  }
+
+  // Sync UI immediately with current state
+  syncSbUI(audio);
+
+  // Wire up events (idempotent — reassigning is fine)
+  audio.onloadedmetadata = () => {
+    document.getElementById('sbDuration').textContent = fmtSecs(audio.duration);
+    document.getElementById('sbProgress').max = audio.duration;
+  };
+  audio.ontimeupdate = () => {
+    if (!audio.duration) return;
+    document.getElementById('sbProgress').value = audio.currentTime;
+    document.getElementById('sbProgress').max   = audio.duration;
+    document.getElementById('sbCurrent').textContent = fmtSecs(audio.currentTime);
+  };
+  audio.onplay  = () => syncSbUI(audio);
+  audio.onpause = () => syncSbUI(audio);
+  audio.onended = () => {
+    syncSbUI(audio);
+    document.getElementById('sbProgress').value = 0;
+    document.getElementById('sbCurrent').textContent = '0:00';
+  };
+
+  // Also keep the upload-page player in sync (same element)
+  if (audio.duration) {
+    document.getElementById('sbDuration').textContent = fmtSecs(audio.duration);
+    document.getElementById('sbProgress').max   = audio.duration;
+    document.getElementById('sbProgress').value = audio.currentTime;
+    document.getElementById('sbCurrent').textContent = fmtSecs(audio.currentTime);
+  }
+}
+function syncSbUI(audio) {
+  const paused = !audio || audio.paused || audio.ended;
+  document.getElementById('sbPlayIcon').outerHTML = paused
+    ? '<svg id="sbPlayIcon" viewBox="0 0 24 24" fill="currentColor"><polygon points="5 3 19 12 5 21 5 3"/></svg>'
+    : '<svg id="sbPlayIcon" viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="4" width="4" height="16"/><rect x="14" y="4" width="4" height="16"/></svg>';
+}
+function toggleSbPlay() {
+  const audio = document.getElementById('sharedAudio');
+  if (!audio.src) return;
+  audio.paused ? audio.play() : audio.pause();
+}
+function seekSbAudio(val) {
+  const audio = document.getElementById('sharedAudio');
+  if (audio.src) audio.currentTime = parseFloat(val);
+}
+function resetSbPlayer() {
+  const audio = document.getElementById('sharedAudio');
+  audio.pause();
+  audio.src = '';
+  document.getElementById('sbPlayer').classList.remove('show');
+  document.getElementById('sbProgress').value = 0;
+  document.getElementById('sbCurrent').textContent = '0:00';
+  document.getElementById('sbDuration').textContent = '0:00';
+}
+function fmtSecs(s) {
+  if (!isFinite(s)) return '0:00';
+  const m = Math.floor(s / 60), sec = Math.floor(s % 60);
+  return `${m}:${String(sec).padStart(2,'0')}`;
+}
+
+// ── Helpers ──
+function spill(cls, label, style) {
+  return `<span class="s-pill ${cls}" ${style?`style="${style}"`:''}>${label}</span>`;
+}
+function cap(s) { return s.charAt(0).toUpperCase() + s.slice(1); }
+function fmt(s) { const m=Math.floor(s/60),sec=Math.floor(s%60); return `${String(m).padStart(2,'0')}:${String(sec).padStart(2,'0')}`; }
+function esc(s) { return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
+function setNotice(msg) {
+  document.getElementById('noticeText').textContent = msg;
+  document.getElementById('noticeStrip').classList.add('show');
+}
+const STAGE_MAP = {
+  'Uploading':    'upload',
+  'Transcribing': 'transcribe',
+  'diariz':       'diarize',
+  'Merging':      'diarize',
+  'intelligence': 'analyse',
+  'analysis':     'analyse',
+};
+const STEP_ORDER = ['upload','transcribe','diarize','analyse'];
+
+function showStatus(msg, stage) {
+  document.getElementById('statusBar').classList.add('show');
+  document.getElementById('statusText').textContent = msg;
+  if (stage) updateSteps(stage);
+}
+function updateSteps(stage) {
+  // Find which step is active
+  let activeIdx = 0;
+  for (const [key, step] of Object.entries(STAGE_MAP)) {
+    if (stage.toLowerCase().includes(key.toLowerCase())) {
+      activeIdx = STEP_ORDER.indexOf(step);
+      break;
+    }
+  }
+  STEP_ORDER.forEach((s, i) => {
+    const el = document.getElementById(`step-${s}`);
+    const line = document.getElementById(`line-${i}`);
+    if (!el) return;
+    el.classList.toggle('done',   i < activeIdx);
+    el.classList.toggle('active', i === activeIdx);
+    el.classList.remove(...(i < activeIdx || i === activeIdx ? [] : ['done','active']));
+    if (line) line.classList.toggle('done', i < activeIdx);
+  });
+}
+function hideStatus() {
+  document.getElementById('statusBar').classList.remove('show');
+  // Reset steps
+  STEP_ORDER.forEach((s, i) => {
+    const el = document.getElementById(`step-${s}`);
+    if (el) { el.classList.remove('done','active'); }
+    const line = document.getElementById(`line-${i}`);
+    if (line) line.classList.remove('done');
+  });
+}
+function showError(msg) {
+  const el = document.getElementById('errorBox');
+  el.textContent = '⚠ ' + msg; el.style.display = 'block';
+  document.getElementById('processBtn').disabled = false;
+}
+function resetUI() {
+  currentJobId=null; currentFile=null; currentSamplePath=null;
+  if (currentAudioURL) { URL.revokeObjectURL(currentAudioURL); currentAudioURL=null; }
+  clearInterval(pollInterval);
+  const audio = document.getElementById('sharedAudio');
+  audio.pause(); audio.src = '';
+  document.getElementById('noticeStrip').classList.remove('show');
+  document.getElementById('errorBox').style.display = 'none';
+  document.getElementById('processBtn').disabled = true;
+  fileInput.value = '';
+  document.querySelectorAll('.sample-item').forEach(i => i.classList.remove('selected'));
+  hidePlayer();
+}
+</script>
+<audio id="sharedAudio" preload="none" style="display:none"></audio>
+</body>
+</html>
